@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRZ TECH | Panel de Inventario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .admin-main {
+      padding: 36px 0 72px;
+    }
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .admin-header__actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .admin-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .admin-card__title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .admin-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .admin-filter-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .admin-filter-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .admin-filter-btn.active {
+      background: var(--brand-black);
+      color: var(--text-inverse);
+      border-color: var(--brand-black);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group--full {
+      grid-column: 1 / -1;
+    }
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+      background: var(--bg-surface);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      color: var(--text-primary);
+    }
+    .form-control:focus {
+      outline: none;
+      background: var(--bg-page);
+      border-color: var(--brand-blue);
+    }
+    textarea.form-control {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .inventory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .inventory-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+    }
+    .inventory-item__meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .inventory-item__cat-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      color: var(--brand-blue);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .inventory-item__actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn--danger {
+      background: #FEF2F2;
+      color: #B91C1C;
+      border-color: #FECACA;
+    }
+    .btn--danger:hover {
+      background: #FEE2E2;
+    }
+    .admin-login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg-surface);
+    }
+    .admin-login-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+    }
+    .admin-login-brand {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .admin-login-brand .brand__sub {
+      margin-top: 6px;
+    }
+    .admin-login-error {
+      display: none;
+      color: #B91C1C;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+    }
+    .admin-login-back {
+      display: block;
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+    .admin-login-back:hover {
+      color: var(--brand-blue);
+    }
+    /* MÓDULO DE ESTADÍSTICAS */
+    .stats-section {
+      margin-top: 28px;
+    }
+    .stats-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .stat-box__label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-box__value {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 4px;
+    }
+    .stats-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+    .stats-table th,
+    .stats-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .stats-table th {
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .stats-table td {
+      color: var(--text-primary);
+    }
+    .badge-sale {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--status-success-bg);
+      color: var(--status-success);
+    }
+    .badge-price {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: #EFF6FF;
+      color: var(--brand-blue);
+    }
+    @media (max-width: 960px) {
+      .admin-grid {
+        grid-template-columns: 1fr;
+      }
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .stats-kpis {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 520px) {
+      .stats-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="adminLoginScreen" class="admin-login-screen">
+    <section class="admin-card admin-login-card">
+      <div class="admin-login-brand">
+        <div class="brand__logo">CRZ<span class="brand__accent">TECH</span></div>
+        <div class="brand__sub">ACCESO RESTRINGIDO • INVENTARIO</div>
+      </div>
+
+      <form id="adminLoginForm" class="form-grid">
+        <div class="form-group form-group--full">
+          <label for="adminEmailInput">Correo de Administrador</label>
+          <input type="email" id="adminEmailInput" class="form-control" placeholder="admin@crztech.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group form-group--full">
+          <label for="adminPasswordInput">Contraseña</label>
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <p id="adminLoginError" class="form-group--full admin-login-error"></p>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary-blue btn--full" id="adminLoginBtn">Iniciar Sesión</button>
+        </div>
+
+        <div class="form-group--full">
+          <a href="index.html" class="admin-login-back">← Volver a la tienda</a>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div id="adminAppWrapper" style="display: none;">
+    <header class="navbar">
+      <div class="container navbar__top">
+        <div class="brand" tabindex="0">
+          <span class="brand__logo">CRZ<span class="brand__accent">TECH</span></span>
+          <span class="brand__sub">PANEL DE INVENTARIO</span>
+        </div>
+        <div class="navbar__actions">
+          <div class="rate-pill">
+            <span class="rate-pill__dot"></span>
+            <span id="adminRateDisplay">EUR BCV: --</span>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="adminLogoutBtn">Cerrar Sesión</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <div class="admin-header">
+        <div>
+          <h1 class="hero__title" style="font-size: 1.75rem; margin-bottom: 4px;">Gestión de Catálogo</h1>
+          <p style="color: var(--text-secondary); font-size: 0.9rem;">Agrega, edita o elimina equipos, repuestos y almacenamiento.</p>
+        </div>
+        <div class="admin-header__actions">
+          <button type="button" class="btn btn--outline btn--sm" id="exportPdfBtn">Exportar PDF</button>
+          <button type="button" class="btn btn--outline btn--sm" id="exportJsonBtn">Exportar JSON</button>
+          <label class="btn btn--outline btn--sm" style="cursor: pointer;">
+            Importar JSON
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn--outline btn--sm" id="resetDefaultBtn">Restaurar Base</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <section class="admin-card">
+          <h2 class="admin-card__title" id="formHeading">Nuevo Producto</h2>
+          <form id="productForm" class="form-grid">
+            <input type="hidden" id="productId" />
+
+            <div class="form-group">
+              <label for="skuInput">SKU</label>
+              <input type="text" id="skuInput" class="form-control" placeholder="CRZ-SSD-512" required />
+            </div>
+
+            <div class="form-group">
+              <label for="partNumberInput">Número de Parte (N/P)</label>
+              <input type="text" id="partNumberInput" class="form-control" placeholder="MZ-V9P1T0BW" required />
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="nameInput">Nombre del Producto</label>
+              <input type="text" id="nameInput" class="form-control" placeholder="SSD 1TB M.2 NVMe PCIe 4.0" required />
+            </div>
+
+            <div class="form-group">
+              <label for="categoryInput">Categoría</label>
+              <select id="categoryInput" class="form-control">
+                <option value="equipos">Laptops & PCs</option>
+                <option value="moviles">Teléfonos</option>
+                <option value="repuestos-laptop">Repuestos Laptop</option>
+                <option value="repuestos-movil">Repuestos Móviles</option>
+                <option value="almacenamiento">Almacenamiento</option>
+                <option value="herramientas">Herramientas</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="typeInput">Tipo</label>
+              <select id="typeInput" class="form-control">
+                <option value="repuesto">Repuesto (muestra Compatibilidad)</option>
+                <option value="equipo">Equipo / Herramienta (muestra Specs)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="priceInput">Precio de Venta (USD)</label>
+              <input type="number" step="0.01" min="0" id="priceInput" class="form-control" placeholder="65.00" required />
+            </div>
+
+            <div class="form-group">
+              <label for="costInput">Costo Unitario (USD)</label>
+              <input type="number" step="0.01" min="0" id="costInput" class="form-control" placeholder="40.00" />
+            </div>
+
+            <div class="form-group">
+              <label for="stockInput">Stock (Unidades)</label>
+              <input type="number" min="0" id="stockInput" class="form-control" placeholder="5" required />
+            </div>
+
+            <div class="form-group">
+              <label for="arrivedAtInput">Fecha de Llegada</label>
+              <input type="datetime-local" id="arrivedAtInput" class="form-control" />
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="imageFileInput">Imágenes del Producto (puedes seleccionar varias)</label>
+              <input type="file" id="imageFileInput" class="form-control" accept="image/*" multiple />
+              <span id="uploadStatusText" class="mono-text" style="font-size: 0.72rem; color: var(--text-muted);"></span>
+              <div id="imageGalleryPreview" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 10px;"></div>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="tagsInput">Etiquetas técnicas (separadas por coma)</label>
+              <input type="text" id="tagsInput" class="form-control" placeholder="PCIe 4.0, M.2 2280, 1TB" />
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="compatInput">Modelos compatibles (uno por línea)</label>
+              <textarea id="compatInput" class="form-control" placeholder="HP Pavilion 15-CS&#10;Lenovo IdeaPad 3"></textarea>
+            </div>
+
+            <div class="form-group form-group--full">
+              <label for="specsInput">Especificaciones (formato Clave: Valor, una por línea)</label>
+              <textarea id="specsInput" class="form-control" placeholder="Interfaz: PCIe NVMe&#10;Capacidad: 1TB"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn--primary-blue" id="saveProductBtn">Guardar Producto</button>
+              <button type="button" class="btn btn--outline" id="cancelEditBtn" style="display: none;">Cancelar</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="admin-card">
+          <h2 class="admin-card__title">Productos Activos (<span id="adminCount">0</span>)</h2>
+          <div class="admin-filter-bar" id="adminCategoryFilters"></div>
+          <div class="inventory-list" id="adminInventoryList"></div>
+        </section>
+      </div>
+
+      <!-- MÓDULO DE ESTADÍSTICAS -->
+      <section class="admin-card stats-section" id="statsSection">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+          <div>
+            <h2 class="admin-card__title" style="margin-bottom: 2px;">Estadísticas de Precios, Márgenes y Rotación</h2>
+            <p style="color: var(--text-secondary); font-size: 0.82rem;">
+              Se registra automáticamente al reducir stock (venta) o modificar el precio de un producto.
+            </p>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="clearStatsBtn">Limpiar Historial</button>
+        </div>
+
+        <div class="stats-kpis">
+          <div class="stat-box">
+            <div class="stat-box__label">Margen Acumulado</div>
+            <div class="stat-box__value" id="statTotalMargin">$0.00</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Margen Promedio</div>
+            <div class="stat-box__value" id="statAvgMarginPct">0.0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Tiempo Prom. Venta</div>
+            <div class="stat-box__value" id="statAvgDays">-- días</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box__label">Unidades Vendidas</div>
+            <div class="stat-box__value" id="statTotalUnits">0</div>
+          </div>
+        </div>
+
+        <div class="stats-table-wrap">
+          <table class="stats-table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Producto</th>
+                <th>Llegada</th>
+                <th>Precio Ant. → Nuevo/Venta</th>
+                <th>Margen</th>
+                <th>Tiempo en Venderse</th>
+                <th>Fecha Registro</th>
+              </tr>
+            </thead>
+            <tbody id="statsHistoryBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 20px;">
+                  Sin registros de ventas o cambios de precio todavía.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL DE CONFIRMACIÓN PARA RESTAURAR / VACIAR BASE -->
+  <div id="resetConfirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card" style="max-width: 440px; padding: 24px;">
+      <button type="button" class="modal-close" id="closeResetModalBtn" aria-label="Cerrar">&times;</button>
+      <h2 id="resetModalTitle" style="font-family: var(--font-display); font-size: 1.2rem; color: #B91C1C; margin-bottom: 8px;">
+        Confirmar borrado total
+      </h2>
+      <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 14px;">
+        Esta acción eliminará <strong>todos los productos</strong> de la base de datos y <strong>todas las imágenes</strong> del bucket en Supabase Storage. No se puede deshacer.
+      </p>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label for="resetConfirmInput">Escribe <span class="mono-text" style="color: #B91C1C;">DELETE</span> para confirmar:</label>
+        <input
+          type="text"
+          id="resetConfirmInput"
+          class="form-control mono-text"
+          placeholder="DELETE"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 10px;">
+        <button type="button" class="btn btn--outline btn--sm" id="cancelResetModalBtn">Cancelar</button>
+        <button type="button" class="btn btn--danger btn--sm" id="confirmResetBaseBtn" disabled>
+          Borrar todo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    document.addEventListener("keydown", (event) => {
+      const key = event.key.toLowerCase();
+      const isDevToolsShortcut =
+        event.key === "F12" ||
+        (event.ctrlKey && event.shiftKey && ["i", "j", "c", "u"].includes(key)) ||
+        (event.metaKey && event.altKey && ["i", "j", "c"].includes(key));
+
+      if (isDevToolsShortcut) {
+        event.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>
